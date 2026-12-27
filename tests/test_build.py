@@ -595,3 +595,16 @@ def test_build_and_verify_real_fixture(passthrough, tmp_path):
     groups = bundle_recompute(tmp_path / "a", _fixture_inputs(), spec=spec, work_dir=tmp_path / "rc")
     assert len(groups) == len(SECTIONS) and not any(recompute_failed(g) for g in groups)
     assert not (tmp_path / "rc").exists() or not list((tmp_path / "rc").iterdir())
+
+
+def test_read_chunks_sizes_csv_buffer_at_four_times_longest_line(tmp_path):
+    # DuckDB's parallel CSV reader needs a buffer of about four times the
+    # longest line for a full read; twice made it fail with "The Parallel CSV
+    # Reader currently does not support a full read on this file".
+    from gkm_bundle_parquet.build import _MIN_CSV_BUFFER, SectionChunks, _read_chunks
+
+    max_line_bytes = 289_517
+    item = SectionChunks("variation", (tmp_path / "chunk.csv.gz",), 1, max_line_bytes)
+    sql = _read_chunks(item)
+    max_line = max_line_bytes + 1024
+    assert f"buffer_size={max(_MIN_CSV_BUFFER, 4 * max_line)}" in sql

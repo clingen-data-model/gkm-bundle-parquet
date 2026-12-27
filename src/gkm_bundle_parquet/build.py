@@ -599,7 +599,9 @@ def _read_chunks(item: SectionChunks) -> str:
     form, the record as is, the record's position in the section, the key as written (its JSON form)."""
     files = "[" + ", ".join(sql_str(str(p)) for p in item.paths) + "]"
     max_line = item.max_line_bytes + 1024
-    buffer = max(_MIN_CSV_BUFFER, 2 * max_line)
+    # DuckDB's parallel reader needs about four times the longest line for a
+    # full read; twice made long-record sections fail on the first pass.
+    buffer = max(_MIN_CSV_BUFFER, 4 * max_line)
     return (
         f"SELECT json_extract_string(k, '$') AS key, record, o AS ordinal, k AS key_json FROM read_csv({files}, "
         f"delim='\t', quote='', escape='', header=false, auto_detect=false, new_line='\\n', strict_mode=true, "
