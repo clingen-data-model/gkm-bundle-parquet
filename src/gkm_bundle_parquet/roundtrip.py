@@ -420,7 +420,7 @@ class _Lines:
         return (
             f"read_csv({_lit(str(self.path))}, delim='\t', quote='', escape='', header=false, auto_detect=false, "
             f"new_line='\\n', strict_mode=true, columns={{'k': 'VARCHAR', 'sha': 'VARCHAR'}}, "
-            f"max_line_size={max_line}, buffer_size={max(_MIN_CSV_BUFFER, 2 * max_line)})"
+            f"max_line_size={max_line}, buffer_size={max(_MIN_CSV_BUFFER, 4 * max_line)})"
         )
 
     def finish(self, con: duckdb.DuckDBPyConnection, table: str | None = None) -> str:
